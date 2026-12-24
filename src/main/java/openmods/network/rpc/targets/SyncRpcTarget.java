@@ -57,9 +57,10 @@ public abstract class SyncRpcTarget implements IRpcTarget {
     public void readFromStreamStream(EntityPlayer player, DataInput input) throws IOException {
         syncProvider.readFromStreamStream(player, input);
 
-        SyncMap<?> map = getSyncMap();
         objectId = ByteUtils.readVLI(input);
-        object = map.get(objectId);
+        if (syncProvider.getTarget() instanceof ISyncMapProvider) {
+            object = getSyncMap().get(objectId);
+        }
     }
 
     @Override
