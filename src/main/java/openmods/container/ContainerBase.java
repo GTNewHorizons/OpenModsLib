@@ -11,6 +11,7 @@ import net.minecraft.inventory.ICrafting;
 import net.minecraft.inventory.IInventory;
 import net.minecraft.inventory.Slot;
 import net.minecraft.item.ItemStack;
+import net.minecraftforge.common.ForgeHooks;
 
 import openmods.utils.InventoryUtils;
 
@@ -81,6 +82,16 @@ public abstract class ContainerBase<T> extends Container {
 
     public T getOwner() {
         return owner;
+    }
+
+    /** The owner of the GUI this player has open, or null when there is none or they can't use it */
+    public static Object getUsedOwner(EntityPlayer player) {
+        if (!(player.openContainer instanceof ContainerBase)) {
+            return null;
+        }
+        ContainerBase<?> container = (ContainerBase<?>) player.openContainer;
+        // Same check as every tick, mods can allow a GUI from further away
+        return ForgeHooks.canInteractWith(player, container) ? container.getOwner() : null;
     }
 
     protected boolean mergeItemStackSafe(ItemStack stackToMerge, int start, int stop, boolean reverse) {
